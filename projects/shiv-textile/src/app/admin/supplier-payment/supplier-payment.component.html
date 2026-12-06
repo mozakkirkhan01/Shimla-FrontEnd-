@@ -178,20 +178,20 @@
                                             <thead>
                                                 <tr>
                                                     <th>#</th>
-                                                    <th>Supplier Name</th>
-                                                    <th>Payment Date</th>
-                                                    <th>Total Amount</th>
-                                                    <th>Payment Mode</th>
-                                                    <th>Transaction Details</th>
-                                                    <th>Remarks</th>
-                                                    <th>Payment Status</th>
+                                                    <th style="cursor: pointer;" (click)="sort('CompanyName')">Supplier Name <i class="bi ms-1" [ngClass]="getSortIcon('CompanyName')"></i></th>
+                                                    <th style="cursor: pointer;" (click)="sort('PaymentDate')">Payment Date <i class="bi ms-1" [ngClass]="getSortIcon('PaymentDate')"></i></th>
+                                                    <th style="cursor: pointer;" (click)="sort('TotalAmount')">Total Amount <i class="bi ms-1" [ngClass]="getSortIcon('TotalAmount')"></i></th>
+                                                    <th style="cursor: pointer;" (click)="sort('PaymentModeName')">Payment Mode <i class="bi ms-1" [ngClass]="getSortIcon('PaymentModeName')"></i></th>
+                                                    <th style="cursor: pointer;" (click)="sort('TransactionDetail')">Transaction Details <i class="bi ms-1" [ngClass]="getSortIcon('TransactionDetail')"></i></th>
+                                                    <th style="cursor: pointer;" (click)="sort('Remarks')">Remarks <i class="bi ms-1" [ngClass]="getSortIcon('Remarks')"></i></th>
+                                                    <th style="cursor: pointer;" (click)="sort('StatusName')">Payment Status <i class="bi ms-1" [ngClass]="getSortIcon('StatusName')"></i></th>
                                                     <th>Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr
-                                                    *ngFor="let model of SupplierPaymentList|filter:Search|orderBy:sortKey:reverse|paginate: { itemsPerPage: itemPerPage, currentPage: p } ; let i = index">
-                                                    <td>{{i+ 1}}</td>
+                                                    *ngFor="let model of SupplierPaymentList|filter:Search|orderBy:sortKey:reverse:true|paginate: { itemsPerPage: itemPerPage, currentPage: p } ; let i = index">
+                                                    <td>{{(itemPerPage * (p - 1)) + i + 1}}</td>
                                                     <td>{{model.CompanyName}}</td>
                                                     <td>{{model.PaymentDate|date:'dd/MM/yyyy'}}</td>
                                                     <td>{{model.TotalAmount}}</td>

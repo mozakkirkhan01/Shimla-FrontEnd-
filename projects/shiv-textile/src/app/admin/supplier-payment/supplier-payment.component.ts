@@ -29,8 +29,8 @@ export class SupplierPaymentComponent implements OnInit {
   PaymentModeList: any = [];
   SupplierPaymentList: any = [];
   Search: string;
-  reverse: boolean;
-  sortKey: string;
+  reverse: boolean = false;
+  sortKey: string = 'CompanyName';
   p: number = 1;
   pageSize = ConstantData.PageSizes;
   itemPerPage: number = this.pageSize[0];
@@ -71,8 +71,20 @@ export class SupplierPaymentComponent implements OnInit {
   }
 
   sort(key: any) {
-    this.sortKey = key;
-    this.reverse = !this.reverse;
+    if (this.sortKey === key) {
+      this.reverse = !this.reverse;
+    } else {
+      this.sortKey = key;
+      this.reverse = false;
+    }
+    this.p = 1;
+  }
+
+  getSortIcon(key: string): string {
+    if (this.sortKey !== key) {
+      return 'bi-arrow-down-up text-muted';
+    }
+    return this.reverse ? 'bi-arrow-down' : 'bi-arrow-up';
   }
 
   afterSupplierSelected(item: any) {
