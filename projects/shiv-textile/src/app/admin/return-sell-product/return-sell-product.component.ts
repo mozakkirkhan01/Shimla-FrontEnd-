@@ -521,13 +521,9 @@ export class ReturnSellProductComponent implements OnInit {
   }
 
   calculateExchangeBalance() {
-    const returnSum = this.ReturnList.reduce(
-      (sum: number, item: any) => sum + (Number(item.GrossAmount) || 0),
-      0
-    );
-    this.ReturnTotal = Number(returnSum.toFixed(2));
-    const grandTotal = Number(this.Sell.GrandTotal) || 0;
-    this.BalanceAmount = Number((grandTotal - this.ReturnTotal).toFixed(2));
+    const totals = this.loadDataService.calculateExchangeTotals(this.ReturnList, this.Sell.GrandTotal);
+    this.ReturnTotal = totals.returnTotal;
+    this.BalanceAmount = totals.balanceAmount;
   }
 
   removeData(list: any[], index: number) {

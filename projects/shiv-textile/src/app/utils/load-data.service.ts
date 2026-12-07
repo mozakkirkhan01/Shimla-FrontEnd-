@@ -183,4 +183,15 @@ export class LoadDataService {
     date.setDate(date.getDate() + days);
     return date;
   }
+
+  /** Computes return total and exchange balance without mutating the new bill grand total. */
+  calculateExchangeTotals(returnList: any[], grandTotal: any): { returnTotal: number; balanceAmount: number } {
+    const returnSum = (returnList || []).reduce(
+      (sum: number, item: any) => sum + (Number(item?.GrossAmount) || 0),
+      0
+    );
+    const returnTotal = Number(returnSum.toFixed(2));
+    const balanceAmount = Number(((Number(grandTotal) || 0) - returnTotal).toFixed(2));
+    return { returnTotal, balanceAmount };
+  }
 }
