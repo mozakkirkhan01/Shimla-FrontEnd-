@@ -15,7 +15,8 @@ import { LoadDataService } from '../../utils/load-data.service';
 export class SellListComponent implements OnInit {
   employeeDetail: any;
   sell: any = {};
-  SellList: any[];
+  AllSellList: any[] = [];
+  SellList: any[] = [];
   dataLoading: boolean = false;
   Search: string;
   reverse: boolean = true;
@@ -35,6 +36,7 @@ export class SellListComponent implements OnInit {
   ngOnInit(): void {
     this.sell.FromDate = this.loadDataService.loadDateYMD(new Date());
     this.sell.ToDate = this.loadDataService.loadDateYMD(new Date());
+    this.sell.Status = '';
     this.employeeDetail = this.localService.getEmployeeDetail();
     this.sell.ShopId = this.employeeDetail.ShopId;
     this.getSellList();
@@ -77,18 +79,6 @@ export class SellListComponent implements OnInit {
 
   SellTotal: any = {};
   getSellList() {
-    this.SellTotal.DiscountAmount = 0;
-    this.SellTotal.TotalProductAmount = 0;
-    this.SellTotal.TotalCharges = 0;
-    this.SellTotal.TaxableAmount = 0;
-    this.SellTotal.CGSTAmount = 0;
-    this.SellTotal.SGSTAmount = 0;
-    this.SellTotal.IGSTAmount = 0;
-    this.SellTotal.NetAmount = 0;
-    this.SellTotal.RoundOff = 0;
-    this.SellTotal.GrandTotal = 0;
-    this.SellTotal.DuesAmount = 0;
-
     var obj = {
       FromDate: this.loadDataService.loadDateYMD(this.sell.FromDate),
       ToDate: this.loadDataService.loadDateYMD(this.sell.ToDate),
@@ -96,23 +86,14 @@ export class SellListComponent implements OnInit {
     }
 
     this.dataLoading = true;
-    this.service.getSellList(this.sell).subscribe(r1 => {
+    this.service.getSellList(obj).subscribe(r1 => {
       let response = r1 as any;
       if (response.Message == ConstantData.SuccessMessage) {
-        this.SellList = response.SellList;
-        this.SellList.forEach((e1: any) => {
-          this.SellTotal.DiscountAmount = 0;
-          this.SellTotal.TotalProductAmount = 0;
-          this.SellTotal.TotalCharges += e1.TotalCharges;
-          this.SellTotal.TaxableAmount += e1.TaxableAmount;
-          this.SellTotal.CGSTAmount += e1.CGSTAmount;
-          this.SellTotal.SGSTAmount += e1.SGSTAmount;
-          this.SellTotal.IGSTAmount += e1.IGSTAmount;
-          this.SellTotal.NetAmount += e1.NetAmount;
-          this.SellTotal.RoundOff += e1.RoundOff;
-          this.SellTotal.GrandTotal += e1.GrandTotal;
-          this.SellTotal.DuesAmount += e1.DuesAmount;
-        });
+        this.AllSellList = (response.SellList || []).map((e1: any) => ({
+          ...e1,
+          StatusName: e1.StatusName || (e1.OldSellId == e1.SellId ? 'Return' : e1.NewSellId == e1.SellId ? 'New' : 'Normal')
+        }));
+        this.applyStatusFilter();
       } else {
         toastr.error(response.Message);
       }
@@ -121,6 +102,43 @@ export class SellListComponent implements OnInit {
       toastr.error("Error Occured while fetching data.");
       this.dataLoading = false;
     }));
+  }
+
+  applyStatusFilter() {
+    const status = (this.sell.Status || '').trim();
+    this.SellList = status
+      ? this.AllSellList.filter((e1: any) => e1.StatusName === status)
+      : [...this.AllSellList];
+    this.p = 1;
+    this.calculateSellTotal();
+  }
+
+  calculateSellTotal() {
+    this.SellTotal = {
+      DiscountAmount: 0,
+      TotalProductAmount: 0,
+      TotalCharges: 0,
+      TaxableAmount: 0,
+      CGSTAmount: 0,
+      SGSTAmount: 0,
+      IGSTAmount: 0,
+      NetAmount: 0,
+      RoundOff: 0,
+      GrandTotal: 0,
+      DuesAmount: 0
+    };
+
+    this.SellList.forEach((e1: any) => {
+      this.SellTotal.TotalCharges += e1.TotalCharges || 0;
+      this.SellTotal.TaxableAmount += e1.TaxableAmount || 0;
+      this.SellTotal.CGSTAmount += e1.CGSTAmount || 0;
+      this.SellTotal.SGSTAmount += e1.SGSTAmount || 0;
+      this.SellTotal.IGSTAmount += e1.IGSTAmount || 0;
+      this.SellTotal.NetAmount += e1.NetAmount || 0;
+      this.SellTotal.RoundOff += e1.RoundOff || 0;
+      this.SellTotal.GrandTotal += e1.GrandTotal || 0;
+      this.SellTotal.DuesAmount += e1.DuesAmount || 0;
+    });
   }
 
   deleteSell(obj: any) {

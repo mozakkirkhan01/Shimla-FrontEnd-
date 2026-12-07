@@ -33,9 +33,18 @@
                                     <label>To Date</label>
                                     <input type="date" [(ngModel)]="sell.ToDate" class="form-control">
                                 </div>
+                                <div class="col-sm-2">
+                                    <label>Status</label>
+                                    <select [(ngModel)]="sell.Status" (change)="applyStatusFilter()" class="form-select">
+                                        <option value="">--All Status--</option>
+                                        <option value="Normal">Normal</option>
+                                        <option value="Return">Return</option>
+                                        <option value="New">New</option>
+                                    </select>
+                                </div>
                                 
                                 <div class="col-sm-1">
-                                    <label>Search</label>
+                                    <label class="d-block">&nbsp;</label>
                                     <button (click)="getSellList()" class="btn btn-primary"><i
                                             class="bi bi-search"></i></button>
                                 </div>
@@ -70,7 +79,7 @@
                                         <th style="cursor: pointer;" (click)="sort('DuesAmount')">Dues Amount</th>
                                         <th style="cursor: pointer;" (click)="sort('CreatedName')">Login</th>
                                         <th style="cursor: pointer;" (click)="sort('SellsName')">Sells Person</th>
-                                        <th>Status</th>
+                                        <th style="cursor: pointer;" (click)="sort('StatusName')">Status</th>
                                         <th>View Details</th>
                                         <th>Edit</th>
                                         <th>Delete</th>
