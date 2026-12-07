@@ -1,0 +1,110 @@
+.kpi-card,
+.panel-card {
+  border-radius: 10px !important;
+  box-shadow: 0 2px 10px rgba(1, 41, 112, 0.06) !important;
+  border: 1px solid #edf1f7;
+  padding: 16px !important;
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #6c757d;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.kpi-value {
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: #012970;
+  margin: 4px 0 2px;
+}
+
+.kpi-sub {
+  font-size: 0.78rem;
+  color: #6c757d;
+}
+
+.kpi-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-primary { background: #e8f0fe; color: #1967d2; }
+.icon-danger  { background: #fce8e6; color: #c5221f; }
+.icon-warning { background: #fef7e0; color: #b06000; }
+.icon-success { background: #e6f4ea; color: #137333; }
+
+.panel-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #012970;
+}
+
+.quick-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px !important;
+  font-size: 0.82rem !important;
+}
+
+.quick-btn.mat-stroked-button {
+  background: #fff;
+}
+
+.quick-btn mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.range-toggle {
+  border-radius: 8px !important;
+  height: 36px;
+  align-items: center;
+}
+
+.minimal-table th.mat-header-cell {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #5c6b80;
+}
+
+.minimal-table td.mat-cell {
+  font-size: 0.83rem;
+}
+
+.status-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.pill-normal {
+  background: #e6f4ea;
+  color: #137333;
+}
+
+.pill-return {
+  background: #fce8e6;
+  color: #c5221f;
+}
+
+.pill-new {
+  background: #e8f0fe;
+  color: #1967d2;
+}
+
+.empty-state {
+  text-align: center;
+  color: #8a94a6;
+  padding: 28px 0;
+  font-size: 0.85rem;
+}

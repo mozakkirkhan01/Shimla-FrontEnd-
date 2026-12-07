@@ -1,14 +1,201 @@
 <app-progress *ngIf="dataLoading"></app-progress>
-<main id="main" class="main">
 
-    <div class="pagetitle">
+<main id="main" class="main">
+  <!-- Header & Period Selector -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="pagetitle mb-0">
       <h1>Dashboard</h1>
       <nav>
-        <ol class="breadcrumb">
-          <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a routerLink="/admin/admin-dashboard">Home</a></li>
           <li class="breadcrumb-item active">Dashboard</li>
         </ol>
       </nav>
-    </div><!-- End Page Title -->
+    </div>
 
-  </main>
+    <div class="d-flex align-items-center gap-2">
+      <mat-button-toggle-group [value]="selectedRange" (change)="onRangeChange($event.value)" class="range-toggle">
+        <mat-button-toggle value="today">Today</mat-button-toggle>
+        <mat-button-toggle value="week">7 Days</mat-button-toggle>
+        <mat-button-toggle value="month">This Month</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <button mat-icon-button color="primary" (click)="loadDashboard()" matTooltip="Refresh">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <ng-container *ngFor="let action of quickActions">
+      <a *ngIf="action.primary"
+         [routerLink]="action.route"
+         mat-flat-button
+         color="primary"
+         class="quick-btn">
+        <mat-icon>{{ action.icon }}</mat-icon>
+        <span>{{ action.label }}</span>
+      </a>
+      <a *ngIf="!action.primary"
+         [routerLink]="action.route"
+         mat-stroked-button
+         class="quick-btn">
+        <mat-icon>{{ action.icon }}</mat-icon>
+        <span>{{ action.label }}</span>
+      </a>
+    </ng-container>
+  </div>
+
+  <!-- Minimal KPI Cards -->
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <mat-card class="kpi-card h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="kpi-label">Total Sales</div>
+            <div class="kpi-value">₹{{ summary.totalRevenue | number }}</div>
+            <div class="kpi-sub">{{ summary.sellCount }} Bills · {{ summary.directSellCount }} Direct</div>
+          </div>
+          <div class="kpi-icon icon-primary">
+            <mat-icon>payments</mat-icon>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <mat-card class="kpi-card h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="kpi-label">Returns</div>
+            <div class="kpi-value">₹{{ summary.returnAmount | number }}</div>
+            <div class="kpi-sub">{{ summary.returnCount }} Returned Item(s)</div>
+          </div>
+          <div class="kpi-icon icon-danger">
+            <mat-icon>assignment_return</mat-icon>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <mat-card class="kpi-card h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="kpi-label">Pending Dues</div>
+            <div class="kpi-value">₹{{ summary.duesAmount | number }}</div>
+            <div class="kpi-sub">Sell &amp; Direct Sell Dues</div>
+          </div>
+          <div class="kpi-icon icon-warning">
+            <mat-icon>account_balance_wallet</mat-icon>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <mat-card class="kpi-card h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="kpi-label">Stock SKUs</div>
+            <div class="kpi-value">{{ summary.stockSkuCount | number }}</div>
+            <div class="kpi-sub">
+              <a routerLink="/admin/product-stock-list" class="text-decoration-none">View Stock →</a>
+            </div>
+          </div>
+          <div class="kpi-icon icon-success">
+            <mat-icon>inventory</mat-icon>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Main Content: Recent Bills + Top Categories -->
+  <div class="row g-3">
+    <div class="col-12 col-lg-8">
+      <mat-card class="panel-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="panel-title">Recent Bills</div>
+          <a routerLink="/admin/sell-list" mat-button color="primary">View All</a>
+        </div>
+        <mat-divider class="mb-2"></mat-divider>
+
+        <div class="table-responsive" *ngIf="recentSells.length > 0; else noBills">
+          <table mat-table [dataSource]="recentSells" class="w-100 minimal-table">
+            <ng-container matColumnDef="InvoiceNo">
+              <th mat-header-cell *matHeaderCellDef>Bill No.</th>
+              <td mat-cell *matCellDef="let row" class="fw-medium">#{{ row.InvoiceNo }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="CustomerName">
+              <th mat-header-cell *matHeaderCellDef>Customer</th>
+              <td mat-cell *matCellDef="let row">{{ row.CustomerName || 'Cash' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="InvoiceDate">
+              <th mat-header-cell *matHeaderCellDef>Date</th>
+              <td mat-cell *matCellDef="let row">{{ row.InvoiceDate | date:'dd/MM/yyyy' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="GrandTotal">
+              <th mat-header-cell *matHeaderCellDef class="text-end">Amount</th>
+              <td mat-cell *matCellDef="let row" class="text-end fw-medium">₹{{ row.GrandTotal | number }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="StatusName">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let row">
+                <span class="status-pill"
+                      [ngClass]="row.StatusName === 'Return' ? 'pill-return' : row.StatusName === 'New' ? 'pill-new' : 'pill-normal'">
+                  {{ row.StatusName }}
+                </span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="Action">
+              <th mat-header-cell *matHeaderCellDef class="text-end">Print</th>
+              <td mat-cell *matCellDef="let row" class="text-end">
+                <button mat-icon-button color="primary" (click)="printInvoice(row)" matTooltip="Print Invoice">
+                  <mat-icon>print</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+
+        <ng-template #noBills>
+          <div class="empty-state">No bills recorded for this period.</div>
+        </ng-template>
+      </mat-card>
+    </div>
+
+    <div class="col-12 col-lg-4">
+      <mat-card class="panel-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="panel-title">Top Categories</div>
+          <a routerLink="/admin/sell-daybook" mat-button color="primary">Day Book</a>
+        </div>
+        <mat-divider class="mb-3"></mat-divider>
+
+        <div *ngIf="topCategories.length > 0; else noCategories" class="d-flex flex-column gap-3">
+          <div *ngFor="let cat of topCategories">
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="fw-medium text-truncate pe-2">{{ cat.CategoryName }}</span>
+              <span class="text-muted">{{ cat.TotalQuantity }} pcs</span>
+            </div>
+            <mat-progress-bar mode="determinate" [value]="getCategoryPercent(cat.TotalQuantity)"></mat-progress-bar>
+          </div>
+        </div>
+
+        <ng-template #noCategories>
+          <div class="empty-state">No category sales for this period.</div>
+        </ng-template>
+      </mat-card>
+    </div>
+  </div>
+</main>
