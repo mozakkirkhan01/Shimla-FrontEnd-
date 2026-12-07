@@ -507,6 +507,18 @@
                                                     [(ngModel)]="Sell.GrandTotal" name="GrandTotal"
                                                     class="form-control">
                                             </div>
+                                            <div class="col-lg-2 form-group">
+                                                <label class="form-label">Return Total </label>
+                                                <input type="text" disabled="disabled" [value]="ReturnTotal"
+                                                    class="form-control">
+                                            </div>
+                                            <div class="col-lg-2 form-group">
+                                                <label class="form-label">Net Payable (Balance)</label>
+                                                <input type="text" disabled="disabled"
+                                                    [value]="BalanceAmount < 0 ? (BalanceAmount + ' (Refund Due)') : BalanceAmount"
+                                                    class="form-control fw-bold"
+                                                    [ngClass]="BalanceAmount < 0 ? 'text-danger' : 'text-success'">
+                                            </div>
 
 
                                             <div class="col-sm-2 form-group">

@@ -30,6 +30,8 @@ export class ReturnSellProductComponent implements OnInit {
   Bill: any = {};
   employeeDetail: any;
   ReturnList: any[] = [];
+  ReturnTotal: number = 0;
+  BalanceAmount: number = 0;
 
   constructor(
     private service: AppService,
@@ -94,6 +96,7 @@ export class ReturnSellProductComponent implements OnInit {
       this.ReturnProduct.Quantity = e2.Quantity;
       //break;
     }
+    this.calculateExchangeBalance();
     // if (this.BillDetailList.length == 0) {
     //   // this.Product = {};
     //   const ele = this.formProductElement.nativeElement[0];
@@ -103,29 +106,35 @@ export class ReturnSellProductComponent implements OnInit {
   }
 
   changeReturnSellingPrice(SellProduct: any) {
-    if (SellProduct.AvailableQuantity == 0) {
-      toastr.error("No stock is available !!");
+    const returnQty = Number(SellProduct.ReturnQuantity);
+    const soldQty = Number(SellProduct.Quantity);
+    if (!returnQty || returnQty <= 0) {
       SellProduct.ReturnQuantity = 0;
+      SellProduct.BasicAmount = 0;
+      SellProduct.DiscountAmount = 0;
+      SellProduct.GrossAmount = 0;
+      this.calculateGST(SellProduct);
+      return;
     }
-    if (SellProduct.AvailableQuantity < SellProduct.ReturnQuantity) {
-      toastr.error("Quantity should not be more than " + SellProduct.AvailableQuantity);
-      SellProduct.ReturnQuantity = 0;
+    if (!isNaN(soldQty) && returnQty > soldQty) {
+      toastr.error("Return quantity should not be more than " + soldQty);
+      SellProduct.ReturnQuantity = soldQty;
     }
-    SellProduct.BasicAmount = this.loadDataService.round((SellProduct.ReturnQuantity * SellProduct.SellingPrice), 2);
+    SellProduct.BasicAmount = this.loadDataService.round((Number(SellProduct.ReturnQuantity) * SellProduct.SellingPrice), 2);
     SellProduct.DiscountAmount = (SellProduct.DiscountAmount == null ? 0 : SellProduct.DiscountAmount);
     if (SellProduct.DiscountPercentage != null) {
       SellProduct.DiscountPercentage = SellProduct.DiscountPercentage;
       SellProduct.DiscountAmount = this.loadDataService.round(SellProduct.BasicAmount * SellProduct.DiscountPercentage / 100, 2);
     }
     SellProduct.GrossAmount = this.loadDataService.round(SellProduct.BasicAmount - SellProduct.DiscountAmount, 0);
-    var netAmount: number = this.loadDataService.round(SellProduct.GrossAmount / SellProduct.ReturnQuantity, 0);
+    var netAmount: number = this.loadDataService.round(SellProduct.GrossAmount / Number(SellProduct.ReturnQuantity), 0);
     if (SellProduct.ItemType == 1) {
       if (netAmount < 2500)
         SellProduct.GSTPercentage = 5;
       else
         SellProduct.GSTPercentage = 18;
     }
-    else {
+    else if (SellProduct.ItemType == 2) {
       SellProduct.GSTPercentage = 5;
     }
 
@@ -134,6 +143,7 @@ export class ReturnSellProductComponent implements OnInit {
 
   removeRetutnList(i: number) {
     this.ReturnList.splice(i, 1);
+    this.calculateExchangeBalance();
   }
 
   submit(event: any, form: NgForm) {
@@ -401,6 +411,7 @@ export class ReturnSellProductComponent implements OnInit {
   IsVisible: boolean = false;
   ShowHide() {
     this.IsVisible = this.IsVisible ? false : true;
+    this.calculateTotal();
     //this.resetForm();
 
     // this.Sell.EmployeeId = this.employeeDetail.EmployeeId;
@@ -416,6 +427,7 @@ export class ReturnSellProductComponent implements OnInit {
     this.Sell.InvoiceDate = this.loadDataService.loadDateYMD(new Date());
     this.submitted = false;
     this.SellProductList = [];
+    this.calculateTotal();
     $('#MobileNo').focus();
     $('#MobileNo').keypress(function (event: any) {
     });
@@ -505,6 +517,17 @@ export class ReturnSellProductComponent implements OnInit {
     this.Sell.NetAmount = this.loadDataService.round(this.Sell.NetAmount, 2);
     this.Sell.GrandTotal = this.loadDataService.round(this.Sell.NetAmount);
     this.Sell.RoundOff = this.loadDataService.round(this.Sell.GrandTotal - this.Sell.NetAmount, 2);
+    this.calculateExchangeBalance();
+  }
+
+  calculateExchangeBalance() {
+    const returnSum = this.ReturnList.reduce(
+      (sum: number, item: any) => sum + (Number(item.GrossAmount) || 0),
+      0
+    );
+    this.ReturnTotal = Number(returnSum.toFixed(2));
+    const grandTotal = Number(this.Sell.GrandTotal) || 0;
+    this.BalanceAmount = Number((grandTotal - this.ReturnTotal).toFixed(2));
   }
 
   removeData(list: any[], index: number) {
@@ -579,6 +602,7 @@ export class ReturnSellProductComponent implements OnInit {
     this.ReturnList = [];
     this.ReturnProduct = {};
     this.BillDetailList = [];
+    this.calculateExchangeBalance();
   }
 
   redUrl: string;
