@@ -88,6 +88,7 @@ export class DirectSellListComponent implements OnInit {
     this.SellTotal.NetAmount = 0;
     this.SellTotal.RoundOff = 0;
     this.SellTotal.GrandTotal = 0;
+    this.SellTotal.NetPayableAmount = 0;
     this.SellTotal.DuesAmount = 0;
     var obj = {
       FromDate: this.loadDataService.loadDateYMD(this.sell.FromDate),
@@ -97,7 +98,10 @@ export class DirectSellListComponent implements OnInit {
     this.service.getDirectSellList(obj).subscribe(r1 => {
       let response = r1 as any;
       if (response.Message == ConstantData.SuccessMessage) {
-        this.DirectSellList = response.DirectSellList;
+        this.DirectSellList = (response.DirectSellList || []).map((e1: any) => ({
+          ...e1,
+          NetPayableAmount: e1.NetPayableAmount ?? (e1.GrandTotal || 0),
+        }));
         this.DirectSellList.forEach((e1: any) => {
           this.SellTotal.DiscountAmount = 0;
           this.SellTotal.TotalProductAmount = 0;
@@ -109,8 +113,10 @@ export class DirectSellListComponent implements OnInit {
           this.SellTotal.NetAmount += e1.NetAmount;
           this.SellTotal.RoundOff += e1.RoundOff;
           this.SellTotal.GrandTotal += e1.GrandTotal;
+          this.SellTotal.NetPayableAmount += e1.NetPayableAmount ?? (e1.GrandTotal || 0);
           this.SellTotal.DuesAmount += e1.DuesAmount;
         });
+        this.SellTotal.NetPayableAmount = Number(this.SellTotal.NetPayableAmount.toFixed(2));
       } else {
         toastr.error(response.Message);
       }

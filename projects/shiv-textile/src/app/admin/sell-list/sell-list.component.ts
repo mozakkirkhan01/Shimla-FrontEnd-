@@ -91,6 +91,7 @@ export class SellListComponent implements OnInit {
       if (response.Message == ConstantData.SuccessMessage) {
         this.AllSellList = (response.SellList || []).map((e1: any) => ({
           ...e1,
+          NetPayableAmount: e1.NetPayableAmount ?? (e1.GrandTotal || 0),
           StatusName: e1.StatusName || (e1.OldSellId == e1.SellId ? 'Return' : e1.NewSellId == e1.SellId ? 'New' : 'Normal')
         }));
         this.applyStatusFilter();
@@ -125,6 +126,7 @@ export class SellListComponent implements OnInit {
       NetAmount: 0,
       RoundOff: 0,
       GrandTotal: 0,
+      NetPayableAmount: 0,
       DuesAmount: 0
     };
 
@@ -137,8 +139,10 @@ export class SellListComponent implements OnInit {
       this.SellTotal.NetAmount += e1.NetAmount || 0;
       this.SellTotal.RoundOff += e1.RoundOff || 0;
       this.SellTotal.GrandTotal += e1.GrandTotal || 0;
+      this.SellTotal.NetPayableAmount += e1.NetPayableAmount ?? (e1.GrandTotal || 0);
       this.SellTotal.DuesAmount += e1.DuesAmount || 0;
     });
+    this.SellTotal.NetPayableAmount = Number(this.SellTotal.NetPayableAmount.toFixed(2));
   }
 
   deleteSell(obj: any) {

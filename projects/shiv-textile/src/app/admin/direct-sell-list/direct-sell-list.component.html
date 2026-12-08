@@ -67,6 +67,7 @@
                                         <th style="cursor: pointer;" (click)="sort('IGSTAmount')">IGST Amount</th>
                                         <th style="cursor: pointer;" (click)="sort('NetAmount')">Net Amount</th>
                                         <th style="cursor: pointer;" (click)="sort('GrandTotal')">Paid Amount</th>
+                                        <th style="cursor: pointer;" (click)="sort('NetPayableAmount')">Net Payable</th>
                                         <th style="cursor: pointer;" (click)="sort('DuesAmount')">Dues Amount</th>
                                         <!-- <th style="cursor: pointer;" (click)="sort('StatusName')">Status</th> -->
                                         <th>View Details</th>
@@ -90,6 +91,12 @@
                                             <td>{{model.IGSTAmount}}</td>
                                             <td>{{model.NetAmount}}</td>
                                             <td>{{model.GrandTotal}}</td>
+                                            <td>
+                                                <span class="fw-bold"
+                                                    [ngClass]="model.NetPayableAmount < 0 ? 'text-danger' : 'text-success'">
+                                                    {{model.NetPayableAmount < 0 ? (model.NetPayableAmount) : model.NetPayableAmount}}
+                                                </span>
+                                            </td>
                                             <td>{{model.DuesAmount}}</td>
                                             <!-- <td><span [ngClass]="model.Status == 2 ?'badge bg-warning':'badge bg-success'">
                                                     {{model.StatusName}}</span></td> -->
@@ -121,6 +128,7 @@
                                             <th>{{SellTotal.IGSTAmount|number}}</th>
                                             <th>{{SellTotal.NetAmount|number}}</th>
                                             <th>{{SellTotal.GrandTotal|number}}</th>
+                                            <th>{{SellTotal.NetPayableAmount|number}}</th>
                                             <th>{{SellTotal.DuesAmount|number}}</th>
                                             <th></th>
                                         </tr>
