@@ -157,4 +157,89 @@ export class ProductStockListComponent implements OnInit {
     $('#modal_popUp').modal('show');
   }
 
+  editSubmitted: boolean = false;
+  selectedStock: any = {};
+  openEditModal(obj: any, form?: NgForm) {
+    this.editSubmitted = false;
+    if (form != null) {
+      form.control.markAsPristine();
+      form.control.markAsUntouched();
+    }
+    this.selectedStock = {
+      ProductStockId: obj.ProductStockId,
+      ProductId: obj.ProductId,
+      StockCode: obj.StockCode,
+      ProductName: obj.ProductName,
+      SizeName: obj.SizeName,
+      CostPrice: obj.CostPrice,
+      MRP: obj.MRP,
+      DiscountPercentage: obj.DiscountPercentage ?? 0
+    };
+    $('#editMrpDiscountModal').modal('show');
+  }
+
+  getNetPricePreview(): number {
+    const mrp = Number(this.selectedStock.MRP) || 0;
+    const discount = Number(this.selectedStock.DiscountPercentage) || 0;
+    return mrp - (mrp * discount / 100);
+  }
+
+  updateStockMrpDiscount(form: NgForm) {
+    this.editSubmitted = true;
+    const mrp = Number(this.selectedStock.MRP);
+    const discount = Number(this.selectedStock.DiscountPercentage);
+
+    if (
+      form.invalid ||
+      this.selectedStock.MRP === null ||
+      this.selectedStock.MRP === undefined ||
+      this.selectedStock.MRP === '' ||
+      Number.isNaN(mrp) ||
+      mrp < 0 ||
+      this.selectedStock.DiscountPercentage === null ||
+      this.selectedStock.DiscountPercentage === undefined ||
+      this.selectedStock.DiscountPercentage === '' ||
+      Number.isNaN(discount) ||
+      discount < 0 ||
+      discount > 100
+    ) {
+      toastr.warning("Please enter valid MRP and Discount (%).", "Invalid Form");
+      return;
+    }
+
+    const payload = {
+      ProductStockId: this.selectedStock.ProductStockId,
+      ProductId: this.selectedStock.ProductId,
+      MRP: mrp,
+      DiscountPercentage: discount,
+      UpdatedBy: this.employeeDetail?.EmployeeId || 0
+    };
+
+    this.dataLoading = true;
+    this.service.updateProductStockMrpDiscount(payload).subscribe(r1 => {
+      let response = r1 as any;
+      if (response.Message == ConstantData.SuccessMessage) {
+        this.OnlyProductStockList.forEach((item: any) => {
+          if (item.ProductStockId == response.ProductStockId) {
+            item.MRP = response.MRP;
+            item.SellingPrice = response.SellingPrice;
+          }
+          if (item.ProductId == response.ProductId) {
+            item.DiscountPercentage = response.DiscountPercentage;
+          }
+        });
+        toastr.success("MRP and Discount updated successfully.", "Operation Success");
+        $('#editMrpDiscountModal').modal('hide');
+        this.selectedStock = {};
+        this.editSubmitted = false;
+      } else {
+        toastr.error(response.Message);
+      }
+      this.dataLoading = false;
+    }, (err => {
+      toastr.error("Error Occured while updating data.");
+      this.dataLoading = false;
+    }));
+  }
+
 }

@@ -8,15 +8,15 @@ import { ProductStockResponse } from './interface';
   providedIn: 'root'
 })
 export class AppService {
-  public readonly baseUrl: string = "http://localhost:3776/";
-  // public readonly baseUrl: string = "http://localhost:2222/";
+  // public readonly baseUrl: string = "http://localhost:3776/";
+  public readonly baseUrl: string = "http://localhost:2222/";
   //public readonly baseUrl: string = "https://shivapi.webaikon.in";
 
 
   constructor(private http: HttpClient) {
 
-    this.baseUrl = "http://localhost:3776/";
-    // this.baseUrl = "http://localhost:2222/";  
+    // this.baseUrl = "http://localhost:3776/";
+    this.baseUrl = "http://localhost:2222/";  
     // this.baseUrl = "https://api.shivtextilechas.in/";
     //this.baseUrl = "https://shivapi.webaikon.in/";
     // this.baseUrl = "https://api.winnexcode.in/";
@@ -232,6 +232,12 @@ export class AppService {
 
   getProductStockHistoryList(obj: any) {
     return this.http.post(this.baseUrl + '/api/ProductStock/ProductStockHistoryList', obj)
+  }
+  getProductStockByExactCode(obj: any) {
+  return this.http.post(this.baseUrl + '/api/ProductStock/GetProductStockByExactCode', obj)
+}
+  updateProductStockMrpDiscount(obj: any) {
+    return this.http.post(this.baseUrl + '/api/ProductStock/UpdateProductStockMrpDiscount', obj)
   }
   //Supplier Payment
 
